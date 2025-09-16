@@ -1,0 +1,1250 @@
+<!DOCTYPE html>
+<html lang="lo">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ຮ້ານຂາຍເຄື່ອງນຸ່ງ - Fashion Shop</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    
+    <!-- Tailwind Configuration -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#E63946',
+                        secondary: '#457B9D',
+                        neutral: '#F1FAEE',
+                        dark: '#1D3557',
+                        light: '#A8DADC'
+                    },
+                    fontFamily: {
+                        sans: ['Phetsarath OT', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .content-auto {
+                content-visibility: auto;
+            }
+            .product-grid {
+                display: grid;
+                grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+                gap: 1.5rem;
+            }
+            .fade-in {
+                animation: fadeIn 0.5s ease-in;
+            }
+            @keyframes fadeIn {
+                from { opacity: 0; }
+                to { opacity: 1; }
+            }
+            .scale-hover {
+                transition: transform 0.3s ease;
+            }
+            .scale-hover:hover {
+                transform: scale(1.03);
+            }
+        }
+    </style>
+</head>
+<body class="bg-neutral font-sans text-dark">
+    <!-- 导航栏 -->
+    <nav class="bg-white shadow-md sticky top-0 z-50">
+        <div class="container mx-auto px-4 py-3">
+            <div class="flex justify-between items-center">
+                <a href="#" class="text-2xl font-bold text-primary">
+                    <i class="fa fa-shopping-bag mr-2"></i>ຮ້ານຂາຍເຄື່ອງນຸ່ງ
+                </a>
+                
+                <!-- 桌面导航 -->
+                <div class="hidden md:flex items-center space-x-6">
+                    <a href="#" class="hover:text-primary transition-colors">ໜ້າຫຼັກ</a>
+                    <a href="#" class="hover:text-primary transition-colors">ເຄື່ອງນຸ່ງທັງໝົດ</a>
+                    <a href="#" class="hover:text-primary transition-colors">ຍີ່ຫໍ້</a>
+                    <a href="#" class="hover:text-primary transition-colors">ກ່ຽວກັບພວກເຮົາ</a>
+                    <button id="orderBtn" class="relative bg-primary text-white px-4 py-2 rounded-lg hover:bg-primary/90 transition-colors">
+                        <i class="fa fa-list-alt mr-1"></i> ລາຍການສັ່ງຊື້
+                        <span id="orderCount" class="absolute -top-2 -right-2 bg-dark text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">0</span>
+                    </button>
+                </div>
+                
+                <!-- 移动端菜单按钮 -->
+                <button id="mobileMenuBtn" class="md:hidden text-dark focus:outline-none">
+                    <i class="fa fa-bars text-xl"></i>
+                </button>
+            </div>
+            
+            <!-- 移动端菜单 -->
+            <div id="mobileMenu" class="md:hidden hidden mt-3 pb-2">
+                <div class="flex flex-col space-y-3">
+                    <a href="#" class="hover:text-primary transition-colors">ໜ້າຫຼັກ</a>
+                    <a href="#" class="hover:text-primary transition-colors">ເຄື່ອງນຸ່ງທັງໝົດ</a>
+                    <a href="#" class="hover:text-primary transition-colors">ຍີ່ຫໍ້</a>
+                    <a href="#" class="hover:text-primary transition-colors">ກ່ຽວກັບພວກເຮົາ</a>
+                    <button id="mobileOrderBtn" class="relative bg-primary text-white px-4 py-2 rounded-lg hover:bg-primary/90 transition-colors w-full">
+                        <i class="fa fa-list-alt mr-1"></i> ລາຍການສັ່ງຊື້
+                        <span id="mobileOrderCount" class="absolute -top-2 -right-2 bg-dark text-white text-xs rounded-full w-5 h-5 flex items-center justify-center">0</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 主内容区 -->
+    <main class="container mx-auto px-4 py-8">
+        <!-- 搜索栏 -->
+        <div class="mb-8">
+            <div class="relative max-w-2xl mx-auto">
+                <input type="text" placeholder="ຄົ້ນຫາເຄື່ອງນຸ່ງ..." class="w-full py-3 px-4 pr-10 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent">
+                <button class="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 hover:text-primary">
+                    <i class="fa fa-search text-lg"></i>
+                </button>
+            </div>
+        </div>
+        
+        <!-- 产品展示区 -->
+        <h2 class="text-2xl font-bold mb-6">ເຄື່ອງນຸ່ງທັງໝົດ</h2>
+        
+        <!-- 产品网格 -->
+        <div id="productGrid" class="product-grid mb-12">
+            <!-- 产品1 -->
+            <div class="bg-white rounded-lg shadow-md overflow-hidden scale-hover cursor-pointer product-card" data-id="1">
+                <div class="relative">
+                    <img src="https://picsum.photos/id/325/400/500" alt="ເສື້ອເທັກຊາຍ" class="w-full h-64 object-cover">
+                    <span class="absolute top-3 left-3 bg-primary text-white text-sm px-2 py-1 rounded">ສິນຄ້າໃໝ່</span>
+                </div>
+                <div class="p-4">
+                    <h3 class="font-semibold text-lg mb-1">ເສື້ອເທັກຊາຍ</h3>
+                    <p class="text-gray-600 text-sm mb-2">ສີຂາວ, ສີດຳ, ສີຟ້າ</p>
+                    <div class="flex justify-between items-center">
+                        <span class="text-primary font-bold">150,000 ກີບ</span>
+                        <button class="bg-secondary text-white p-2 rounded-full hover:bg-secondary/90 transition-colors add-to-order" data-id="1">
+                            <i class="fa fa-shopping-cart"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 产品2 -->
+            <div class="bg-white rounded-lg shadow-md overflow-hidden scale-hover cursor-pointer product-card" data-id="2">
+                <div class="relative">
+                    <img src="https://picsum.photos/id/349/400/500" alt="ເສື້ອຍິງ" class="w-full h-64 object-cover">
+                    <span class="absolute top-3 left-3 bg-dark text-white text-sm px-2 py-1 rounded">ຫຼຸດລາຄາ</span>
+                </div>
+                <div class="p-4">
+                    <h3 class="font-semibold text-lg mb-1">ເສື້ອຍິງ</h3>
+                    <p class="text-gray-600 text-sm mb-2">ສີບົວ, ສີມ່ວງ</p>
+                    <div class="flex justify-between items-center">
+                        <div>
+                            <span class="text-primary font-bold">120,000 ກີບ</span>
+                            <span class="text-gray-400 text-sm line-through ml-2">150,000 ກີບ</span>
+                        </div>
+                        <button class="bg-secondary text-white p-2 rounded-full hover:bg-secondary/90 transition-colors add-to-order" data-id="2">
+                            <i class="fa fa-shopping-cart"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 产品3 -->
+            <div class="bg-white rounded-lg shadow-md overflow-hidden scale-hover cursor-pointer product-card" data-id="3">
+                <div class="relative">
+                    <img src="https://picsum.photos/id/91/400/500" alt="ກຸມມະຊາຍ" class="w-full h-64 object-cover">
+                </div>
+                <div class="p-4">
+                    <h3 class="font-semibold text-lg mb-1">ກຸມມະຊາຍ</h3>
+                    <p class="text-gray-600 text-sm mb-2">ສີດຳ, ສີຂາວ</p>
+                    <div class="flex justify-between items-center">
+                        <span class="text-primary font-bold">80,000 ກີບ</span>
+                        <button class="bg-secondary text-white p-2 rounded-full hover:bg-secondary/90 transition-colors add-to-order" data-id="3">
+                            <i class="fa fa-shopping-cart"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 产品4 -->
+            <div class="bg-white rounded-lg shadow-md overflow-hidden scale-hover cursor-pointer product-card" data-id="4">
+                <div class="relative">
+                    <img src="https://picsum.photos/id/21/400/500" alt="ແກງຍິງ" class="w-full h-64 object-cover">
+                </div>
+                <div class="p-4">
+                    <h3 class="font-semibold text-lg mb-1">ແກງຍິງ</h3>
+                    <p class="text-gray-600 text-sm mb-2">ສີຟ້າ, ສີມ່ວງ, ສີແດງ</p>
+                    <div class="flex justify-between items-center">
+                        <span class="text-primary font-bold">200,000 ກີບ</span>
+                        <button class="bg-secondary text-white p-2 rounded-full hover:bg-secondary/90 transition-colors add-to-order" data-id="4">
+                            <i class="fa fa-shopping-cart"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 产品5 -->
+            <div class="bg-white rounded-lg shadow-md overflow-hidden scale-hover cursor-pointer product-card" data-id="5">
+                <div class="relative">
+                    <img src="https://picsum.photos/id/26/400/500" alt="ເສື້ອລາວຊາຍ" class="w-full h-64 object-cover">
+                    <span class="absolute top-3 left-3 bg-primary text-white text-sm px-2 py-1 rounded">ສິນຄ້າໃໝ່</span>
+                </div>
+                <div class="p-4">
+                    <h3 class="font-semibold text-lg mb-1">ເສື້ອລາວຊາຍ</h3>
+                    <p class="text-gray-600 text-sm mb-2">ສີແດງ, ສີຂາວ</p>
+                    <div class="flex justify-between items-center">
+                        <span class="text-primary font-bold">250,000 ກີບ</span>
+                        <button class="bg-secondary text-white p-2 rounded-full hover:bg-secondary/90 transition-colors add-to-order" data-id="5">
+                            <i class="fa fa-shopping-cart"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- 产品6 -->
+            <div class="bg-white rounded-lg shadow-md overflow-hidden scale-hover cursor-pointer product-card" data-id="6">
+                <div class="relative">
+                    <img src="https://picsum.photos/id/65/400/500" alt="ເສື້ອລາວຍິງ" class="w-full h-64 object-cover">
+                </div>
+                <div class="p-4">
+                    <h3 class="font-semibold text-lg mb-1">ເສື້ອລາວຍິງ</h3>
+                    <p class="text-gray-600 text-sm mb-2">ສີຟ້າ, ສີແດງ, ສີຂາວ</p>
+                    <div class="flex justify-between items-center">
+                        <span class="text-primary font-bold">300,000 ກີບ</span>
+                        <button class="bg-secondary text-white p-2 rounded-full hover:bg-secondary/90 transition-colors add-to-order" data-id="6">
+                            <i class="fa fa-shopping-cart"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 加载更多按钮 -->
+        <div class="text-center mb-12">
+            <button id="loadMoreBtn" class="bg-white border border-primary text-primary px-6 py-3 rounded-lg hover:bg-primary hover:text-white transition-colors">
+                <i class="fa fa-refresh mr-2"></i>ໂຫຼດເພີ່ມເຕີມ
+            </button>
+        </div>
+    </main>
+
+    <!-- 产品详情模态框 -->
+    <div id="productModal" class="fixed inset-0 bg-black/70 z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-lg max-w-4xl w-full max-h-[90vh] overflow-y-auto fade-in">
+            <div class="relative">
+                <!-- 关闭按钮 -->
+                <button id="closeModalBtn" class="absolute top-4 right-4 bg-white/80 backdrop-blur-sm p-2 rounded-full z-10 hover:bg-white transition-colors">
+                    <i class="fa fa-times text-dark"></i>
+                </button>
+                
+                <div class="grid md:grid-cols-2 gap-6 p-6">
+                    <!-- 产品图片 -->
+                    <div>
+                        <div class="mb-4 rounded-lg overflow-hidden">
+                            <img id="mainProductImg" src="https://picsum.photos/id/325/800/1000" alt="ເສື້ອເທັກຊາຍ" class="w-full h-auto">
+                        </div>
+                        <div class="grid grid-cols-4 gap-2" id="productThumbnails">
+                            <div class="rounded overflow-hidden cursor-pointer border-2 border-primary">
+                                <img src="https://picsum.photos/id/325/200/250" alt="ເສື້ອເທັກຊາຍ" class="w-full h-auto">
+                            </div>
+                            <div class="rounded overflow-hidden cursor-pointer border-2 border-transparent hover:border-primary/50">
+                                <img src="https://picsum.photos/id/326/200/250" alt="ເສື້ອເທັກຊາຍ" class="w-full h-auto">
+                            </div>
+                            <div class="rounded overflow-hidden cursor-pointer border-2 border-transparent hover:border-primary/50">
+                                <img src="https://picsum.photos/id/327/200/250" alt="ເສື້ອເທັກຊາຍ" class="w-full h-auto">
+                            </div>
+                            <div class="rounded overflow-hidden cursor-pointer border-2 border-transparent hover:border-primary/50">
+                                <img src="https://picsum.photos/id/328/200/250" alt="ເສື້ອເທັກຊາຍ" class="w-full h-auto">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 产品信息 -->
+                    <div>
+                        <span id="productCategory" class="inline-block bg-primary/10 text-primary text-sm px-3 py-1 rounded-full mb-3">ສິນຄ້າໃໝ່</span>
+                        <h2 id="productName" class="text-2xl font-bold mb-2">ເສື້ອເທັກຊາຍ</h2>
+                        <div class="flex items-center mb-4">
+                            <div class="flex text-yellow-400 mr-2">
+                                <i class="fa fa-star"></i>
+                                <i class="fa fa-star"></i>
+                                <i class="fa fa-star"></i>
+                                <i class="fa fa-star"></i>
+                                <i class="fa fa-star-half-o"></i>
+                            </div>
+                            <span class="text-gray-600 text-sm">(24 ຄຳເຫັນປະເພດ)</span>
+                        </div>
+                        
+                        <div class="mb-6">
+                            <span id="productPrice" class="text-2xl font-bold text-primary">150,000 ກີບ</span>
+                        </div>
+                        
+                        <div class="mb-6">
+                            <h3 class="font-semibold mb-2">ລາຍລະອຽດສິນຄ້າ</h3>
+                            <p id="productDescription" class="text-gray-600">
+                                ເສື້ອເທັກຊາຍທີ່ເຮັດຈາກຜ້າ cotton ທີ່ອ່ອນກວ່າ, ດີໃນການລະບາຍຄວາມຮ້ອນ. ມີຫຼາຍສີ可供ເລືອກ, ຂະຫນາດ S, M, L, XL. ດີសម្រាប់ໃຊ້ໃນວັນທົ່ວໄປ.
+                            </p>
+                        </div>
+                        
+                        <div class="mb-6">
+                            <h3 class="font-semibold mb-2">ສີ</h3>
+                            <div class="flex space-x-3">
+                                <button class="w-8 h-8 rounded-full bg-white border-2 border-gray-300 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"></button>
+                                <button class="w-8 h-8 rounded-full bg-black border-2 border-transparent focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"></button>
+                                <button class="w-8 h-8 rounded-full bg-blue-500 border-2 border-transparent focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent"></button>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-8">
+                            <h3 class="font-semibold mb-2">ຂະຫນາດ</h3>
+                            <div class="flex flex-wrap gap-2">
+                                <button class="w-10 h-10 rounded border border-gray-300 flex items-center justify-center hover:border-primary focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent">S</button>
+                                <button class="w-10 h-10 rounded border border-gray-300 flex items-center justify-center hover:border-primary focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent">M</button>
+                                <button class="w-10 h-10 rounded border border-gray-300 flex items-center justify-center hover:border-primary focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent">L</button>
+                                <button class="w-10 h-10 rounded border border-gray-300 flex items-center justify-center hover:border-primary focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent">XL</button>
+                            </div>
+                        </div>
+                        
+                        <div class="flex flex-col sm:flex-row gap-4">
+                            <div class="flex border border-gray-300 rounded-lg w-full sm:w-auto">
+                                <button class="px-4 py-2 border-r border-gray-300 hover:bg-gray-100 transition-colors">-</button>
+                                <input type="number" value="1" min="1" class="w-16 text-center py-2 focus:outline-none">
+                                <button class="px-4 py-2 border-l border-gray-300 hover:bg-gray-100 transition-colors">+</button>
+                            </div>
+                            <button id="addToOrderModalBtn" class="bg-primary text-white px-6 py-3 rounded-lg hover:bg-primary/90 transition-colors flex-1 flex items-center justify-center" data-id="1">
+                                <i class="fa fa-shopping-cart mr-2"></i> ເພີ່ມເຂົ້າລາຍການສັ່ງຊື້
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 订单确认模态框 -->
+    <div id="orderModal" class="fixed inset-0 bg-black/70 z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto fade-in">
+            <div class="p-6">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-2xl font-bold">ລາຍການສັ່ງຊື້</h2>
+                    <button id="closeOrderModalBtn" class="text-gray-500 hover:text-dark">
+                        <i class="fa fa-times text-xl"></i>
+                    </button>
+                </div>
+                
+                <!-- 订单项目 -->
+                <div id="orderItems" class="mb-6 space-y-4">
+                    <div class="text-center text-gray-500 py-8">
+                        <i class="fa fa-shopping-cart text-4xl mb-2"></i>
+                        <p>ລາຍການສັ່ງຊື້ຂອງທ່ານເປົ່າ</p>
+                    </div>
+                </div>
+                
+                <!-- 订单总计 -->
+                <div id="orderSummary" class="border-t border-gray-200 pt-4 mb-6 hidden">
+                    <div class="flex justify-between mb-2">
+                        <span>ລວມລາຄາ</span>
+                        <span id="subtotal">0 ກີບ</span>
+                    </div>
+                    <div class="flex justify-between font-bold text-lg">
+                        <span>ລວມທັງໝົດ</span>
+                        <span id="total">0 ກີບ</span>
+                    </div>
+                </div>
+                
+                <!-- 配送信息表单 -->
+                <div id="shippingForm" class="border-t border-gray-200 pt-6 hidden">
+                    <h3 class="text-xl font-semibold mb-4">ຂໍ້ມູນຈັດສົ່ງ</h3>
+                    <form>
+                        <div class="grid md:grid-cols-2 gap-4 mb-4">
+                            <div>
+                                <label for="fullName" class="block text-gray-700 mb-1">ຊື່ ແລະ ນາມສະກຸນ</label>
+                                <input type="text" id="fullName" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="ຊື່ ແລະ ນາມສະກຸນ">
+                            </div>
+                            <div>
+                                <label for="phone" class="block text-gray-700 mb-1">ເບີໂທ</label>
+                                <input type="tel" id="phone" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="ເບີໂທຂອງທ່ານ">
+                            </div>
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label for="address" class="block text-gray-700 mb-1">ທີ່ຢູ່ຈັດສົ່ງ</label>
+                            <textarea id="address" rows="3" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="ທີ່ຢູ່ຂອງທ່ານ"></textarea>
+                        </div>
+                        
+                        <div class="mb-6">
+                            <label for="note" class="block text-gray-700 mb-1">ໝາຍເຫດ (ແຕ່ຕ້ອງ)</label>
+                            <textarea id="note" rows="2" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="ໝາຍເຫດเพิ่มเติม"></textarea>
+                        </div>
+                        
+                        <button id="submitOrderBtn" class="w-full bg-primary text-white py-3 rounded-lg hover:bg-primary/90 transition-colors">
+                            <i class="fa fa-check mr-2"></i> ສັ່ງຊື້
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 订单成功模态框 -->
+    <div id="successModal" class="fixed inset-0 bg-black/70 z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-lg max-w-md w-full p-6 text-center fade-in">
+            <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                <i class="fa fa-check text-green-500 text-2xl"></i>
+            </div>
+            <h2 class="text-2xl font-bold mb-2">ສັ່ງຊື້ສໍາເລັດ!</h2>
+            <p class="text-gray-600 mb-6">
+                ພວກເຮົາໄດ້ຮັບລາຍການສັ່ງຊື້ຂອງທ່ານແລ້ວ. ພວກເຮົາຈະຕິດຕໍ່ທ່ານໃນໄວໆນີ້.
+            </p>
+            <button id="closeSuccessModalBtn" class="bg-primary text-white px-6 py-2 rounded-lg hover:bg-primary/90 transition-colors">
+                ປິດ
+            </button>
+        </div>
+    </div>
+
+    <!-- 后台订单管理页面 (仅管理员可见) -->
+    <div id="adminOrdersPage" class="fixed inset-0 bg-white z-50 transform translate-x-full transition-transform duration-300 overflow-y-auto">
+        <div class="p-6">
+            <div class="flex justify-between items-center mb-6">
+                <h2 class="text-2xl font-bold"> ຈັດການລາຍການສັ່ງຊື້</h2>
+                <button id="closeAdminPageBtn" class="text-gray-500 hover:text-dark">
+                    <i class="fa fa-times text-xl"></i>
+                </button>
+            </div>
+            
+            <!-- 管理员登录 -->
+            <div id="adminLogin" class="max-w-md mx-auto">
+                <h3 class="text-xl font-semibold mb-4 text-center">ເຂົ້າສູ່ລະບົບຜູ້ຄຸ້ມຄອງ</h3>
+                <form id="loginForm">
+                    <div class="mb-4">
+                        <label for="adminUsername" class="block text-gray-700 mb-1">ຊື່ຜູ້ໃຊ້</label>
+                        <input type="text" id="adminUsername" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="ຊື່ຜູ້ໃຊ້">
+                    </div>
+                    <div class="mb-6">
+                        <label for="adminPassword" class="block text-gray-700 mb-1">ລະຫັດຜ່ານ</label>
+                        <input type="password" id="adminPassword" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent" placeholder="ລະຫັດຜ່ານ">
+                    </div>
+                    <button type="submit" class="w-full bg-primary text-white py-3 rounded-lg hover:bg-primary/90 transition-colors">
+                        <i class="fa fa-sign-in mr-2"></i> ເຂົ້າສູ່ລະບົບ
+                    </button>
+                </form>
+            </div>
+            
+            <!-- 订单列表 (登录后可见) -->
+            <div id="adminOrdersList" class="hidden">
+                <div class="flex justify-between items-center mb-6">
+                    <div class="relative">
+                        <input type="text" placeholder="ຄົ້ນຫາລາຍການສັ່ງຊື້..." class="w-full max-w-md py-2 px-4 pr-10 rounded-lg border border-gray-300 focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent">
+                        <button class="absolute right-3 top-1/2 transform -translate-y-1/2 text-gray-500 hover:text-primary">
+                            <i class="fa fa-search"></i>
+                        </button>
+                    </div>
+                    <button id="logoutBtn" class="text-gray-600 hover:text-primary">
+                        <i class="fa fa-sign-out mr-1"></i> ເສີດອອກ
+                    </button>
+                </div>
+                
+                <div class="bg-white rounded-lg shadow overflow-hidden">
+                    <table class="min-w-full divide-y divide-gray-200">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ລະຫັດ</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ຊື່ຜູ້ສັ່ງ</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ເບີໂທ</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ລວມລາຄາ</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ສະຖານະ</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ວັນທີ</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">ເຮັດ</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminOrdersTable" class="bg-white divide-y divide-gray-200">
+                            <!-- 订单将通过JavaScript动态添加 -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 管理员入口 (仅在特定条件下可见) -->
+    <button id="adminEntryBtn" class="fixed bottom-6 left-6 bg-dark text-white p-3 rounded-full shadow-lg hover:bg-primary transition-colors z-40">
+        <i class="fa fa-lock"></i>
+    </button>
+
+    <!-- 页脚 -->
+    <footer class="bg-dark text-white py-12">
+        <div class="container mx-auto px-4">
+            <div class="grid md:grid-cols-4 gap-8">
+                <div class="md:col-span-1">
+                    <h3 class="text-xl font-bold mb-4">ຮ້ານຂາຍເຄື່ອງນຸ່ງ</h3>
+                    <p class="text-gray-400 mb-4">
+                        ຂາຍເຄື່ອງນຸ່ງທີ່ມີຄຸນນະພາບດີ, ລາຄາຖືກ, ດ້ວຍການຈັດສົ່ງໄປທົ່ວປະເທດລາວ.
+                    </p>
+                    <div class="flex space-x-4">
+                        <a href="#" class="text-gray-400 hover:text-white transition-colors">
+                            <i class="fa fa-facebook"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-white transition-colors">
+                            <i class="fa fa-instagram"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-white transition-colors">
+                            <i class="fa fa-twitter"></i>
+                        </a>
+                    </div>
+                </div>
+                
+                <div>
+                    <h4 class="font-semibold mb-4">ໝວດສິນຄ້າ</h4>
+                    <ul class="space-y-2 text-gray-400">
+                        <li><a href="#" class="hover:text-white transition-colors">ເສື້ອຊາຍ</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">ເສື້ອຍິງ</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">ກຸມມາ</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">ແກງ</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">ເສື້ອລາວ</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4 class="font-semibold mb-4">ລິ້ງທີ່ສໍາຄັນ</h4>
+                    <ul class="space-y-2 text-gray-400">
+                        <li><a href="#" class="hover:text-white transition-colors">ກ່ຽວກັບພວກເຮົາ</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">ຂໍ້ມູນສົ່ງສິນຄ້າ</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">ນະໂຍບາຍຄືນເງິນ</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">ນະໂຍບາຍສ່ວນຕົວ</a></li>
+                        <li><a href="#" class="hover:text-white transition-colors">ຕິດຕໍ່ພວກເຮົາ</a></li>
+                    </ul>
+                </div>
+                
+                <div>
+                    <h4 class="font-semibold mb-4">ຕິດຕໍ່ພວກເຮົາ</h4>
+                    <ul class="space-y-3 text-gray-400">
+                        <li class="flex items-start">
+                            <i class="fa fa-map-marker mt-1 mr-3 text-primary"></i>
+                            <span>ທີ່ຢູ່: ບ້ານ..., ເມືອງ..., ແຂວງ...</span>
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fa fa-phone mr-3 text-primary"></i>
+                            <span>ເບີໂທ: 020 xxxx xxxx</span>
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fa fa-envelope mr-3 text-primary"></i>
+                            <span>ອີເມວ: info@example.com</span>
+                        </li>
+                        <li class="flex items-center">
+                            <i class="fa fa-clock-o mr-3 text-primary"></i>
+                            <span>ເວລາເປີດ: 8:00 - 18:00</span>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div class="border-t border-gray-800 mt-8 pt-8 text-center text-gray-500 text-sm">
+                <p>&copy; 2023 ຮ້ານຂາຍເຄື່ອງນຸ່ງ. ທຸກຂໍ້ສິດສະຫມັກ.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript -->
+    <script>
+        // 产品数据
+        const products = [
+            {
+                id: 1,
+                name: "ເສື້ອເທັກຊາຍ",
+                description: "ເສື້ອເທັກຊາຍທີ່ເຮັດຈາກຜ້າ cotton ທີ່ອ່ອນກວ່າ, ດີໃນການລະບາຍຄວາມຮ້ອນ. ມີຫຼາຍສີ可供ເລືອກ, ຂະຫນາດ S, M, L, XL. ດີសម្រាប់ໃຊ້ໃນວັນທົ່ວໄປ.",
+                price: 150000,
+                colors: ["ຂາວ", "ດຳ", "ຟ້າ"],
+                category: "ສິນຄ້າໃໝ່",
+                image: "https://picsum.photos/id/325/400/500",
+                images: [
+                    "https://picsum.photos/id/325/800/1000",
+                    "https://picsum.photos/id/326/800/1000",
+                    "https://picsum.photos/id/327/800/1000",
+                    "https://picsum.photos/id/328/800/1000"
+                ],
+                rating: 4.5,
+                reviews: 24
+            },
+            {
+                id: 2,
+                name: "ເສື້ອຍິງ",
+                description: "ເສື້ອຍິງທີ່ສະຫງ່າງາມ ແລະ ສະບາຍ, ເຮັດຈາກຜ້າໄມ້ທີ່ມີຄຸນນະພາບດີ. ມີຫຼາຍສີ ແລະ ຂະຫນາດ可供ເລືອກ.",
+                price: 120000,
+                originalPrice: 150000,
+                colors: ["ບົວ", "ມ່ວງ"],
+                category: "ຫຼຸດລາຄາ",
+                image: "https://picsum.photos/id/349/400/500",
+                images: [
+                    "https://picsum.photos/id/349/800/1000",
+                    "https://picsum.photos/id/350/800/1000",
+                    "https://picsum.photos/id/351/800/1000",
+                    "https://picsum.photos/id/352/800/1000"
+                ],
+                rating: 4.2,
+                reviews: 18
+            },
+            {
+                id: 3,
+                name: "ກຸມມະຊາຍ",
+                description: "ກຸມມະຊາຍທີ່ເຮັດຈາກຜ້າ cotton ທີ່ອ່ອນກວ່າ, ດີໃນການລະບາຍຄວາມຮ້ອນ. ມີຫຼາຍສີ可供ເລືອກ, ຂະຫນາດ S, M, L, XL.",
+                price: 80000,
+                colors: ["ດຳ", "ຂາວ"],
+                category: "",
+                image: "https://picsum.photos/id/91/400/500",
+                images: [
+                    "https://picsum.photos/id/91/800/1000",
+                    "https://picsum.photos/id/92/800/1000",
+                    "https://picsum.photos/id/93/800/1000",
+                    "https://picsum.photos/id/94/800/1000"
+                ],
+                rating: 4.0,
+                reviews: 12
+            },
+            {
+                id: 4,
+                name: "ແກງຍິງ",
+                description: "ແກງຍິງທີ່ສະຫງ່າງາມ ແລະ ສະບາຍ, ເຮັດຈາກຜ້າໄມ້ທີ່ມີຄຸນນະພາບດີ. ມີຫຼາຍສີ ແລະ ຂະຫນາດ可供ເລືອກ.",
+                price: 200000,
+                colors: ["ຟ້າ", "ມ່ວງ", "ແດງ"],
+                category: "",
+                image: "https://picsum.photos/id/21/400/500",
+                images: [
+                    "https://picsum.photos/id/21/800/1000",
+                    "https://picsum.photos/id/22/800/1000",
+                    "https://picsum.photos/id/23/800/1000",
+                    "https://picsum.photos/id/24/800/1000"
+                ],
+                rating: 4.7,
+                reviews: 32
+            },
+            {
+                id: 5,
+                name: "ເສື້ອລາວຊາຍ",
+                description: "ເສື້ອລາວຊາຍທີ່ມີຄຸນນະພາບດີ, ໃຊ້ຜ້າແຊງທີ່ມີຄຸນນະພາບ. ມີຫຼາຍສີ可供ເລືອກ.",
+                price: 250000,
+                colors: ["ແດງ", "ຂາວ"],
+                category: "ສິນຄ້າໃໝ່",
+                image: "https://picsum.photos/id/26/400/500",
+                images: [
+                    "https://picsum.photos/id/26/800/1000",
+                    "https://picsum.photos/id/27/800/1000",
+                    "https://picsum.photos/id/28/800/1000",
+                    "https://picsum.photos/id/29/800/1000"
+                ],
+                rating: 4.8,
+                reviews: 15
+            },
+            {
+                id: 6,
+                name: "ເສື້ອລາວຍິງ",
+                description: "ເສື້ອລາວຍິງທີ່ສະຫງ່າງາມ, ໃຊ້ຜ້າແຊງທີ່ມີຄຸນນະພາບດີ. ມີຫຼາຍສີ ແລະ ການອອກແບບ可供ເລືອກ.",
+                price: 300000,
+                colors: ["ຟ້າ", "ແດງ", "ຂາວ"],
+                category: "",
+                image: "https://picsum.photos/id/65/400/500",
+                images: [
+                    "https://picsum.photos/id/65/800/1000",
+                    "https://picsum.photos/id/66/800/1000",
+                    "https://picsum.photos/id/67/800/1000",
+                    "https://picsum.photos/id/68/800/1000"
+                ],
+                rating: 4.9,
+                reviews: 28
+            }
+        ];
+
+        // 订单数据
+        let orders = [];
+        let submittedOrders = [];
+        let currentOrderId = 1;
+
+        // DOM 元素
+        const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+        const mobileMenu = document.getElementById('mobileMenu');
+        const productModal = document.getElementById('productModal');
+        const closeModalBtn = document.getElementById('closeModalBtn');
+        const productCards = document.querySelectorAll('.product-card');
+        const orderBtn = document.getElementById('orderBtn');
+        const mobileOrderBtn = document.getElementById('mobileOrderBtn');
+        const orderModal = document.getElementById('orderModal');
+        const closeOrderModalBtn = document.getElementById('closeOrderModalBtn');
+        const orderItems = document.getElementById('orderItems');
+        const orderSummary = document.getElementById('orderSummary');
+        const subtotalElement = document.getElementById('subtotal');
+        const totalElement = document.getElementById('total');
+        const shippingForm = document.getElementById('shippingForm');
+        const submitOrderBtn = document.getElementById('submitOrderBtn');
+        const successModal = document.getElementById('successModal');
+        const closeSuccessModalBtn = document.getElementById('closeSuccessModalBtn');
+        const addToOrderButtons = document.querySelectorAll('.add-to-order');
+        const addToOrderModalBtn = document.getElementById('addToOrderModalBtn');
+        const orderCountElement = document.getElementById('orderCount');
+        const mobileOrderCountElement = document.getElementById('mobileOrderCount');
+        const loadMoreBtn = document.getElementById('loadMoreBtn');
+        const adminEntryBtn = document.getElementById('adminEntryBtn');
+        const adminOrdersPage = document.getElementById('adminOrdersPage');
+        const closeAdminPageBtn = document.getElementById('closeAdminPageBtn');
+        const loginForm = document.getElementById('loginForm');
+        const adminLogin = document.getElementById('adminLogin');
+        const adminOrdersList = document.getElementById('adminOrdersList');
+        const adminOrdersTable = document.getElementById('adminOrdersTable');
+        const logoutBtn = document.getElementById('logoutBtn');
+
+        // 移动菜单切换
+        mobileMenuBtn.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+        });
+
+        // 打开产品详情模态框
+        productCards.forEach(card => {
+            card.addEventListener('click', (e) => {
+                // 防止点击"加入购物车"按钮时打开模态框
+                if (e.target.closest('.add-to-order')) return;
+                
+                const productId = parseInt(card.dataset.id);
+                openProductModal(productId);
+            });
+        });
+
+        // 打开产品详情模态框
+        function openProductModal(productId) {
+            const product = products.find(p => p.id === productId);
+            if (!product) return;
+            
+            // 填充产品信息
+            document.getElementById('productName').textContent = product.name;
+            document.getElementById('productPrice').textContent = formatPrice(product.price);
+            document.getElementById('productDescription').textContent = product.description;
+            document.getElementById('mainProductImg').src = product.images[0];
+            document.getElementById('mainProductImg').alt = product.name;
+            
+            // 更新类别标签
+            const categoryElement = document.getElementById('productCategory');
+            if (product.category) {
+                categoryElement.textContent = product.category;
+                categoryElement.classList.remove('hidden');
+            } else {
+                categoryElement.classList.add('hidden');
+            }
+            
+            // 更新"加入购物车"按钮的产品ID
+            addToOrderModalBtn.dataset.id = productId;
+            
+            // 显示模态框
+            productModal.classList.remove('hidden');
+            productModal.classList.add('flex');
+            document.body.style.overflow = 'hidden';
+        }
+
+        // 关闭产品详情模态框
+        closeModalBtn.addEventListener('click', () => {
+            productModal.classList.add('hidden');
+            productModal.classList.remove('flex');
+            document.body.style.overflow = '';
+        });
+
+        // 打开订单模态框
+        function openOrderModal() {
+            updateOrderDisplay();
+            orderModal.classList.remove('hidden');
+            orderModal.classList.add('flex');
+            document.body.style.overflow = 'hidden';
+        }
+
+        orderBtn.addEventListener('click', openOrderModal);
+        mobileOrderBtn.addEventListener('click', openOrderModal);
+
+        // 关闭订单模态框
+        closeOrderModalBtn.addEventListener('click', () => {
+            orderModal.classList.add('hidden');
+            orderModal.classList.remove('flex');
+            document.body.style.overflow = '';
+        });
+
+        // 添加产品到订单
+        function addToOrder(productId, quantity = 1) {
+            const product = products.find(p => p.id === productId);
+            if (!product) return;
+            
+            // 检查产品是否已在订单中
+            const existingItemIndex = orders.findIndex(item => item.productId === productId);
+            
+            if (existingItemIndex > -1) {
+                // 产品已存在，更新数量
+                orders[existingItemIndex].quantity += quantity;
+            } else {
+                // 添加新产品到订单
+                orders.push({
+                    productId: productId,
+                    name: product.name,
+                    price: product.price,
+                    image: product.image,
+                    quantity: quantity
+                });
+            }
+            
+            // 更新订单显示
+            updateOrderCount();
+        }
+
+        // 为所有"加入购物车"按钮添加事件监听器
+        addToOrderButtons.forEach(button => {
+            button.addEventListener('click', (e) => {
+                e.stopPropagation(); // 防止触发卡片的点击事件
+                const productId = parseInt(button.dataset.id);
+                addToOrder(productId);
+                
+                // 显示添加成功的提示
+                const originalText = button.innerHTML;
+                button.innerHTML = '<i class="fa fa-check"></i>';
+                button.classList.remove('bg-secondary');
+                button.classList.add('bg-green-600');
+                
+                setTimeout(() => {
+                    button.innerHTML = originalText;
+                    button.classList.remove('bg-green-600');
+                    button.classList.add('bg-secondary');
+                }, 1500);
+            });
+        });
+
+        // 模态框中的"加入购物车"按钮
+        addToOrderModalBtn.addEventListener('click', () => {
+            const productId = parseInt(addToOrderModalBtn.dataset.id);
+            const quantity = parseInt(productModal.querySelector('input[type="number"]').value) || 1;
+            addToOrder(productId, quantity);
+            
+            // 关闭产品模态框
+            productModal.classList.add('hidden');
+            productModal.classList.remove('flex');
+            
+            // 显示订单模态框
+            openOrderModal();
+        });
+
+        // 更新订单数量显示
+        function updateOrderCount() {
+            const totalItems = orders.reduce((total, item) => total + item.quantity, 0);
+            orderCountElement.textContent = totalItems;
+            mobileOrderCountElement.textContent = totalItems;
+        }
+
+        // 更新订单显示
+        function updateOrderDisplay() {
+            if (orders.length === 0) {
+                // 订单为空
+                orderItems.innerHTML = `
+                    <div class="text-center text-gray-500 py-8">
+                        <i class="fa fa-shopping-cart text-4xl mb-2"></i>
+                        <p>ລາຍການສັ່ງຊື້ຂອງທ່ານເປົ່າ</p>
+                    </div>
+                `;
+                orderSummary.classList.add('hidden');
+                shippingForm.classList.add('hidden');
+                return;
+            }
+            
+            // 订单不为空，显示订单项目
+            let orderHtml = '';
+            let subtotal = 0;
+            
+            orders.forEach((item, index) => {
+                const itemTotal = item.price * item.quantity;
+                subtotal += itemTotal;
+                
+                orderHtml += `
+                    <div class="flex border-b border-gray-100 pb-4">
+                        <img src="${item.image}" alt="${item.name}" class="w-20 h-20 object-cover rounded mr-4">
+                        <div class="flex-1">
+                            <h4 class="font-medium">${item.name}</h4>
+                            <p class="text-primary font-medium">${formatPrice(item.price)}</p>
+                            <div class="flex items-center mt-2">
+                                <div class="flex border border-gray-300 rounded">
+                                    <button class="px-2 py-1 border-r border-gray-300 hover:bg-gray-100 transition-colors update-quantity" data-index="${index}" data-action="decrease">-</button>
+                                    <span class="px-3 py-1">${item.quantity}</span>
+                                    <button class="px-2 py-1 border-l border-gray-300 hover:bg-gray-100 transition-colors update-quantity" data-index="${index}" data-action="increase">+</button>
+                                </div>
+                                <button class="ml-4 text-red-500 hover:text-red-700 remove-item" data-index="${index}">
+                                    <i class="fa fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <span class="font-medium">${formatPrice(itemTotal)}</span>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            // 更新订单总计
+            const total = subtotal;
+            
+            orderItems.innerHTML = orderHtml;
+            subtotalElement.textContent = formatPrice(subtotal);
+            totalElement.textContent = formatPrice(total);
+            
+            // 显示订单摘要和配送表单
+            orderSummary.classList.remove('hidden');
+            shippingForm.classList.remove('hidden');
+            
+            // 添加事件监听器到数量更新按钮和删除按钮
+            document.querySelectorAll('.update-quantity').forEach(button => {
+                button.addEventListener('click', (e) => {
+                    const index = parseInt(e.target.dataset.index);
+                    const action = e.target.dataset.action;
+                    
+                    if (action === 'increase') {
+                        orders[index].quantity++;
+                    } else if (action === 'decrease' && orders[index].quantity > 1) {
+                        orders[index].quantity--;
+                    } else if (action === 'decrease' && orders[index].quantity === 1) {
+                        // 数量为1时减少将删除项目
+                        orders.splice(index, 1);
+                    }
+                    
+                    updateOrderDisplay();
+                    updateOrderCount();
+                });
+            });
+            
+            document.querySelectorAll('.remove-item').forEach(button => {
+                button.addEventListener('click', (e) => {
+                    const index = parseInt(e.target.closest('.remove-item').dataset.index);
+                    orders.splice(index, 1);
+                    
+                    updateOrderDisplay();
+                    updateOrderCount();
+                });
+            });
+        }
+
+        // 提交订单
+        submitOrderBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            
+            // 获取表单数据
+            const fullName = document.getElementById('fullName').value.trim();
+            const phone = document.getElementById('phone').value.trim();
+            const address = document.getElementById('address').value.trim();
+            const note = document.getElementById('note').value.trim();
+            
+            // 验证表单
+            if (!fullName || !phone || !address) {
+                alert('ກະລຸນາປ້ອນຊື່, ເບີໂທ ແລະ ທີ່ຢູ່');
+                return;
+            }
+            
+            // 创建订单
+            const newOrder = {
+                id: currentOrderId++,
+                customerName: fullName,
+                customerPhone: phone,
+                customerAddress: address,
+                note: note,
+                items: [...orders],
+                total: orders.reduce((total, item) => total + (item.price * item.quantity), 0),
+                status: 'pending', // pending, processing, shipped, delivered, cancelled
+                date: new Date().toISOString()
+            };
+            
+            // 添加到已提交订单列表
+            submittedOrders.push(newOrder);
+            
+            // 清空当前订单
+            orders = [];
+            updateOrderCount();
+            
+            // 关闭订单模态框
+            orderModal.classList.add('hidden');
+            orderModal.classList.remove('flex');
+            
+            // 重置表单
+            document.getElementById('fullName').value = '';
+            document.getElementById('phone').value = '';
+            document.getElementById('address').value = '';
+            document.getElementById('note').value = '';
+            
+            // 显示成功模态框
+            successModal.classList.remove('hidden');
+            successModal.classList.add('flex');
+            document.body.style.overflow = 'hidden';
+            
+            // 更新管理员订单列表
+            updateAdminOrdersTable();
+        });
+
+        // 关闭成功模态框
+        closeSuccessModalBtn.addEventListener('click', () => {
+            successModal.classList.add('hidden');
+            successModal.classList.remove('flex');
+            document.body.style.overflow = '';
+        });
+
+        // 加载更多产品
+        loadMoreBtn.addEventListener('click', () => {
+            // 复制现有产品并更改ID以模拟新产品
+            const newProducts = [...products].map(product => ({
+                ...product,
+                id: product.id + products.length,
+                image: `https://picsum.photos/id/${product.id + 100}/400/500`,
+                images: product.images.map(img => img.replace(/id\/\d+/, `id/${product.id + 100}`))
+            }));
+            
+            // 添加到产品网格
+            const productGrid = document.getElementById('productGrid');
+            
+            newProducts.forEach(product => {
+                let priceHtml = `<span class="text-primary font-bold">${formatPrice(product.price)}</span>`;
+                if (product.originalPrice) {
+                    priceHtml = `
+                        <div>
+                            <span class="text-primary font-bold">${formatPrice(product.price)}</span>
+                            <span class="text-gray-400 text-sm line-through ml-2">${formatPrice(product.originalPrice)}</span>
+                        </div>
+                    `;
+                }
+                
+                let categoryHtml = '';
+                if (product.category) {
+                    categoryHtml = `<span class="absolute top-3 left-3 bg-primary text-white text-sm px-2 py-1 rounded">${product.category}</span>`;
+                }
+                
+                const productCard = document.createElement('div');
+                productCard.className = 'bg-white rounded-lg shadow-md overflow-hidden scale-hover cursor-pointer product-card';
+                productCard.dataset.id = product.id;
+                productCard.innerHTML = `
+                    <div class="relative">
+                        <img src="${product.image}" alt="${product.name}" class="w-full h-64 object-cover">
+                        ${categoryHtml}
+                    </div>
+                    <div class="p-4">
+                        <h3 class="font-semibold text-lg mb-1">${product.name}</h3>
+                        <p class="text-gray-600 text-sm mb-2">${product.colors.join(', ')}</p>
+                        <div class="flex justify-between items-center">
+                            ${priceHtml}
+                            <button class="bg-secondary text-white p-2 rounded-full hover:bg-secondary/90 transition-colors add-to-order" data-id="${product.id}">
+                                <i class="fa fa-shopping-cart"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+                
+                productGrid.appendChild(productCard);
+                
+                // 添加事件监听器
+                productCard.addEventListener('click', (e) => {
+                    if (e.target.closest('.add-to-order')) return;
+                    const productId = parseInt(productCard.dataset.id);
+                    // 添加新产品到产品列表
+                    products.push(product);
+                    openProductModal(productId);
+                });
+                
+                const addButton = productCard.querySelector('.add-to-order');
+                addButton.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    const productId = parseInt(addButton.dataset.id);
+                    // 添加新产品到产品列表
+                    if (!products.some(p => p.id === productId)) {
+                        products.push(product);
+                    }
+                    addToOrder(productId);
+                    
+                    // 显示添加成功的提示
+                    const originalText = addButton.innerHTML;
+                    addButton.innerHTML = '<i class="fa fa-check"></i>';
+                    addButton.classList.remove('bg-secondary');
+                    addButton.classList.add('bg-green-600');
+                    
+                    setTimeout(() => {
+                        addButton.innerHTML = originalText;
+                        addButton.classList.remove('bg-green-600');
+                        addButton.classList.add('bg-secondary');
+                    }, 1500);
+                });
+            });
+        });
+
+        // 管理员功能
+        adminEntryBtn.addEventListener('click', () => {
+            adminOrdersPage.classList.remove('translate-x-full');
+            document.body.style.overflow = 'hidden';
+        });
+
+        closeAdminPageBtn.addEventListener('click', () => {
+            adminOrdersPage.classList.add('translate-x-full');
+            document.body.style.overflow = '';
+        });
+
+        // 管理员登录
+        loginForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const username = document.getElementById('adminUsername').value;
+            const password = document.getElementById('adminPassword').value;
+            
+            // 简单验证 (实际应用中应该使用更安全的验证)
+            if (username === 'admin' && password === 'password') {
+                adminLogin.classList.add('hidden');
+                adminOrdersList.classList.remove('hidden');
+                updateAdminOrdersTable();
+            } else {
+                alert('ຊື່ຜູ້ໃຊ້ ຫຼື ລະຫັດຜ່ານບໍ່ຖືກຕ້ອງ');
+            }
+        });
+
+        // 管理员登出
+        logoutBtn.addEventListener('click', () => {
+            adminLogin.classList.remove('hidden');
+            adminOrdersList.classList.add('hidden');
+            document.getElementById('adminUsername').value = '';
+            document.getElementById('adminPassword').value = '';
+        });
+
+        // 更新管理员订单表格
+        function updateAdminOrdersTable() {
+            if (submittedOrders.length === 0) {
+                adminOrdersTable.innerHTML = `
+                    <tr>
+                        <td colspan="7" class="px-6 py-8 text-center text-gray-500">
+                            ບໍ່ມີລາຍການສັ່ງຊື້
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            
+            let tableHtml = '';
+            
+            // 按日期排序，最新的在前面
+            const sortedOrders = [...submittedOrders].sort((a, b) => new Date(b.date) - new Date(a.date));
+            
+            sortedOrders.forEach(order => {
+                // 格式化日期
+                const date = new Date(order.date);
+                const formattedDate = `${date.getDate()}/${date.getMonth() + 1}/${date.getFullYear()} ${date.getHours()}:${date.getMinutes()}`;
+                
+                // 订单状态样式
+                let statusClass = 'bg-yellow-100 text-yellow-800';
+                let statusText = 'ລໍຖ້າ';
+                
+                if (order.status === 'processing') {
+                    statusClass = 'bg-blue-100 text-blue-800';
+                    statusText = 'ກຳລັງດຳເນີນ';
+                } else if (order.status === 'shipped') {
+                    statusClass = 'bg-purple-100 text-purple-800';
+                    statusText = 'ສົ່ງແລ້ວ';
+                } else if (order.status === 'delivered') {
+                    statusClass = 'bg-green-100 text-green-800';
+                    statusText = 'ສົ່ງສໍາເລັດ';
+                } else if (order.status === 'cancelled') {
+                    statusClass = 'bg-red-100 text-red-800';
+                    statusText = 'ຍົກເລີກ';
+                }
+                
+                tableHtml += `
+                    <tr>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <div class="text-sm font-medium">#${order.id}</div>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <div class="text-sm">${order.customerName}</div>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <div class="text-sm">${order.customerPhone}</div>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <div class="text-sm font-medium">${formatPrice(order.total)}</div>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap">
+                            <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full ${statusClass}">
+                                ${statusText}
+                            </span>
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm">
+                            ${formattedDate}
+                        </td>
+                        <td class="px-6 py-4 whitespace-nowrap text-sm">
+                            <div class="flex space-x-2">
+                                <button class="text-blue-600 hover:text-blue-900 view-order" data-id="${order.id}">
+                                    <i class="fa fa-eye"></i>
+                                </button>
+                                <select class="text-gray-600 bg-gray-100 border-0 rounded text-sm px-2 py-1 change-status" data-id="${order.id}">
+                                    <option value="pending" ${order.status === 'pending' ? 'selected' : ''}>ລໍຖ້າ</option>
+                                    <option value="processing" ${order.status === 'processing' ? 'selected' : ''}>ກຳລັງດຳເນີນ</option>
+                                    <option value="shipped" ${order.status === 'shipped' ? 'selected' : ''}>ສົ່ງແລ້ວ</option>
+                                    <option value="delivered" ${order.status === 'delivered' ? 'selected' : ''}>ສົ່ງສໍາເລັດ</option>
+                                    <option value="cancelled" ${order.status === 'cancelled' ? 'selected' : ''}>ຍົກເລີກ</option>
+                                </select>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            });
+            
+            adminOrdersTable.innerHTML = tableHtml;
+            
+            // 添加事件监听器到状态变更下拉菜单
+            document.querySelectorAll('.change-status').forEach(select => {
+                select.addEventListener('change', (e) => {
+                    const orderId = parseInt(e.target.dataset.id);
+                    const newStatus = e.target.value;
+                    
+                    // 更新订单状态
+                    const orderIndex = submittedOrders.findIndex(o => o.id === orderId);
+                    if (orderIndex > -1) {
+                        submittedOrders[orderIndex].status = newStatus;
+                    }
+                });
+            });
+            
+            // 添加事件监听器到查看订单按钮
+            document.querySelectorAll('.view-order').forEach(button => {
+                button.addEventListener('click', (e) => {
+                    const orderId = parseInt(e.target.closest('.view-order').dataset.id);
+                    const order = submittedOrders.find(o => o.id === orderId);
+                    
+                    if (order) {
+                        alert(`
+                            ລາຍການສັ່ງຊື້ #${order.id}
+                            ຜູ້ສັ່ງ: ${order.customerName}
+                            ເບີໂທ: ${order.customerPhone}
+                            ທີ່ຢູ່: ${order.customerAddress}
+                            ໝາຍເຫດ: ${order.note || 'ไม่มี'}
+                            ວັນທີ: ${new Date(order.date).toLocaleString()}
+                            ສະຖານະ: ${getStatusText(order.status)}
+                            
+                            ລາຍການ:
+                            ${order.items.map(item => `${item.name} x${item.quantity} - ${formatPrice(item.price * item.quantity)}`).join('\n')}
+                            
+                            ລວມທັງໝົດ: ${formatPrice(order.total)}
+                        `);
+                    }
+                });
+            });
+        }
+
+        // 辅助函数 - 格式化价格
+        function formatPrice(price) {
+            return new Intl.NumberFormat('lo-LA').format(price) + ' ກີບ';
+        }
+
+        // 辅助函数 - 获取状态文本
+        function getStatusText(status) {
+            switch (status) {
+                case 'pending': return 'ລໍຖ້າ';
+                case 'processing': return 'ກຳລັງດຳເນີນ';
+                case 'shipped': return 'ສົ່ງແລ້ວ';
+                case 'delivered': return 'ສົ່ງສໍາເລັດ';
+                case 'cancelled': return 'ຍົກເລີກ';
+                default: return status;
+            }
+        }
+
+        // 初始化
+        updateOrderCount();
+    </script>
+</body>
+</html>
